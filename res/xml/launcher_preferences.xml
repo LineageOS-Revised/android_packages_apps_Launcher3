@@ -152,6 +152,10 @@
             android:min="0"
             settings:units="%"
             android:defaultValue="60" />
+            <Preference
+            android:key="pref_trust_apps"
+            android:title="@string/trust_apps_manager_name" />
+
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory
