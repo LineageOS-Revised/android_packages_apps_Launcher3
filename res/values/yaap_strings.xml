@@ -151,4 +151,9 @@
 
     <!-- Recents -->
     <string name="recents_meminfo_summary">Show available RAM in recent apps overview</string>
+
+    <!-- Transition animation -->
+    <string name="pref_transition_animation_scale_title">App transition animation speed</string>
+    <string name="pref_transition_animation_scale_summary">Adjust app opening and closing transition speed</string>
+    <string name="pref_transition_animation_scale_value">%1$.1fx</string>
 </resources>

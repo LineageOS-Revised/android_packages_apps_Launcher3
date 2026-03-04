@@ -17,6 +17,7 @@
 <androidx.preference.PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:launcher="http://schemas.android.com/apk/res-auto"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:settings="http://schemas.android.com/apk/res/com.android.launcher3">
 
     <androidx.preference.PreferenceCategory
@@ -192,6 +193,17 @@
             android:summary="@string/recents_meminfo_summary"
             android:defaultValue="false"
             android:persistent="true" />
+
+        <androidx.preference.SeekBarPreference
+            android:key="pref_transition_animation_scale"
+            android:title="@string/pref_transition_animation_scale_title"
+            android:summary="@string/pref_transition_animation_scale_summary"
+            android:persistent="false"
+            app:min="0"
+            android:max="30"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="false"
+            app:updatesContinuously="true" />
 
         <androidx.preference.PreferenceScreen
             android:persistent="false"
