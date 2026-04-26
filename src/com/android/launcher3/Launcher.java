@@ -199,6 +199,7 @@ import com.android.launcher3.popup.PopupContainer;
 import com.android.launcher3.popup.PopupController;
 import com.android.launcher3.popup.SystemShortcut;
 import com.android.launcher3.popup.WorkspaceLongPressOptions;
+import com.android.launcher3.quickspace.QuickSpaceView;
 import com.android.launcher3.statemanager.StateManager;
 import com.android.launcher3.statemanager.StateManager.StateHandler;
 import com.android.launcher3.statemanager.StatefulActivity;
@@ -429,6 +430,9 @@ public class Launcher extends StatefulActivity<LauncherState>
                 }
             };
 
+    private boolean mIsTopResumedActivity;
+    // QuickSpace
+    private QuickSpaceView mQuickSpace;
     public static Launcher getLauncher(Context context) {
         return fromContext(context);
     }
@@ -978,6 +982,9 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     protected void onStop() {
         super.onStop();
+        if (mQuickSpace != null) {
+            mQuickSpace.onPause();
+        }
         hideKeyboard();
         logStopAndResume(false /* isResume */);
         mAppWidgetHolder.setActivityStarted(false);
@@ -1156,6 +1163,11 @@ public class Launcher extends StatefulActivity<LauncherState>
         TraceHelper.INSTANCE.beginSection(ON_RESUME_EVT);
         super.onResume();
         mLauncherUiState.setIsResumedActivity(true);
+
+        if (mQuickSpace != null) {
+            mQuickSpace.onResume();
+        }
+
         DragView.removeAllViews(this);
         mOverlayManager.onActivityResumed();
         TraceHelper.INSTANCE.endSection();
@@ -1176,6 +1188,9 @@ public class Launcher extends StatefulActivity<LauncherState>
         mLastTouchUpTime = -1;
         mDropTargetBar.animateToVisibility(false);
 
+        if (mQuickSpace != null) {
+            mQuickSpace.onPause();
+        }
         mAppWidgetHolder.setActivityResumed(false);
         mOverlayManager.onActivityPaused();
     }
@@ -1249,6 +1264,12 @@ public class Launcher extends StatefulActivity<LauncherState>
 
         // Setup Scrim
         mScrimView = findViewById(R.id.scrim_view);
+
+        // QuickSpace
+        mQuickSpace = findViewById(R.id.reserved_container_workspace);
+        if (!LauncherPrefs.SHOW_QUICKSPACE.get(this) && mQuickSpace != null) {
+            mQuickSpace.setVisibility(View.GONE);
+        }
 
         // Setup the drag controller (drop targets have to be added in reverse order in priority)
         mDropTargetBar.setup(mDragController);
@@ -1656,6 +1677,9 @@ public class Launcher extends StatefulActivity<LauncherState>
         PillColorProvider.getInstance(mWorkspace.getContext()).unregisterObserver();
 
         mSharedPrefs.unregisterOnSharedPreferenceChangeListener(mSharedPrefListener);
+        if (mQuickSpace != null) {
+            mQuickSpace.onDestroy();
+        }
     }
 
     public LauncherAccessibilityDelegate getAccessibilityDelegate() {
