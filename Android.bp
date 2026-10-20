@@ -281,6 +281,18 @@ java_library {
     min_sdk_version: min_launcher3_sdk_version,
 }
 
+android_library_import {
+    name: "lib-emoji2-emojipicker",
+    aars: ["libs/emoji2-emojipicker-1.6.0.aar"],
+    sdk_version: "current",
+    static_libs: [
+        "androidx.emoji2_emoji2",
+        "androidx.emoji2_emoji2-views-helper",
+        "androidx.recyclerview_recyclerview",
+        "androidx.core_core",
+    ],
+}
+
 // Library with all the dependencies for building Launcher3
 android_library {
     name: "Launcher3ResLib",
@@ -324,6 +336,7 @@ android_library {
         "mediaprovider_exported_aconfig_flag_lib",
         "widget_picker_component",
         "workspace-functions",
+        "lib-emoji2-emojipicker",
         // Compose dependencies
         "androidx.compose.runtime_runtime",
         "androidx.compose.material3_material3",
@@ -359,6 +372,7 @@ android_app {
         "Launcher3ResLib",
         // Compose dep
         "androidx.compose.runtime_runtime",
+        "lib-emoji2-emojipicker",
     ],
     srcs: [
         ":launcher-src",
@@ -487,6 +501,7 @@ android_library {
         "androidx.room_room-runtime",
         // Compose dep
         "androidx.compose.runtime_runtime",
+        "lib-emoji2-emojipicker",
     ],
     plugins: [
         "androidx.room_room-compiler-plugin",
@@ -530,6 +545,7 @@ android_library {
         "QuickstepResLib",
         // Compose dep
         "androidx.compose.runtime_runtime",
+        "lib-emoji2-emojipicker",
     ],
     manifest: "quickstep/AndroidManifest.xml",
     platform_apis: true,
