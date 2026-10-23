@@ -168,4 +168,7 @@
     <string name="folder_style_grid">Grid</string>
     <string name="folder_style_circle">Circle</string>
     <string name="folder_style_cover">Cover</string>
+
+    <string name="icon_pack_title">Icon pack</string>
+    <string name="icon_pack_default">System default</string>
 </resources>
