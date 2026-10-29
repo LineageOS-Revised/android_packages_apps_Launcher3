@@ -102,7 +102,9 @@ import com.android.launcher3.icons.BitmapInfo.DrawableCreationFlags;
 import com.android.launcher3.icons.DotRenderer;
 import com.android.launcher3.icons.DotRenderer.IconShapeInfo;
 import com.android.launcher3.icons.FastBitmapDrawable;
+import com.android.launcher3.icons.GraphicsUtils;
 import com.android.launcher3.icons.IconCache.ItemInfoUpdateReceiver;
+import com.android.launcher3.icons.IconShape;
 import com.android.launcher3.icons.PlaceHolderDrawableDelegate;
 import com.android.launcher3.icons.cache.CacheLookupFlag;
 import com.android.launcher3.model.data.AppInfo;
@@ -1477,9 +1479,11 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
                                     .getIcon(lai.getActivityInfo(), dpi),
                             new BaseIconFactory.IconOptions().setUser(info.user));
                 }
+                IconShape shape = GraphicsUtils.generateIconShape(size,
+                        ThemeManager.INSTANCE.get(context).getIconShape().getPath(size));
                 post(() -> {
                     if (getTag() == info && mIconSize == size) {
-                        setIcon(copy.newIcon(context, getIconCreationFlagsForInfo(info)));
+                        setIcon(copy.newIcon(context, getIconCreationFlagsForInfo(info), shape));
                     }
                 });
             } catch (Exception e) {

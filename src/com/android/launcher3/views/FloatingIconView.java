@@ -271,8 +271,10 @@ public class FloatingIconView extends FrameLayout implements
 
         if (v instanceof BubbleTextView) {
             ((BubbleTextView) v).getIconBounds(outViewBounds);
-        } else if (v instanceof FolderIcon fi && !fi.getLaunchItemBounds(outViewBounds)) {
-            fi.getPreviewBounds(outViewBounds);
+        } else if (v instanceof FolderIcon fi) {
+            if (!fi.getLaunchItemBounds(outViewBounds)) {
+                fi.getPreviewBounds(outViewBounds);
+            }
         } else {
             outViewBounds.set(0, 0, v.getWidth(), v.getHeight());
         }
