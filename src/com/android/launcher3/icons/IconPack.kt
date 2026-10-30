@@ -6,8 +6,23 @@ import android.content.Intent
 import android.content.pm.ResolveInfo
 import android.content.res.Resources
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
+import com.android.launcher3.icons.BaseIconFactory.IconOptions
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
+
+class IconPackDrawable(private val icon: Drawable) : DrawableWrapper(icon), BitmapInfo.Extender {
+
+    override fun getUpdatedBitmapInfo(info: BitmapInfo, factory: BaseIconFactory) =
+        factory
+            .createBadgedIconBitmap(
+                icon,
+                IconOptions().setWrapNonAdaptiveIcon(false).setDrawFullBleed(false),
+            )
+            .copy(flags = info.flags and BitmapInfo.FLAG_FULL_BLEED.inv())
+
+    override fun drawForPersistence() {}
+}
 
 class IconPack(private val pkg: String, private val res: Resources, private val map: Map<String, String>) {
 
