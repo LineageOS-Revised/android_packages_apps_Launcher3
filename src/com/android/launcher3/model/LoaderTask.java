@@ -650,10 +650,8 @@ public class LoaderTask implements Runnable {
 
             // Query for the set of apps
             final List<LauncherActivityInfo> apps = mLauncherApps.getActivityList(null, user);
-            // Fail if we don't have any apps
-            // TODO: Fix this. Only fail for the current user.
             if (apps == null || apps.isEmpty()) {
-                return allActivityList;
+                continue;
             }
             boolean quietMode = cachedUserInfo.isQuietModeEnabled();
 

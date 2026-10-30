@@ -36,6 +36,7 @@ import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.CollectionInfo;
 import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
+import com.android.launcher3.pm.UserCache;
 import com.android.launcher3.util.IntSparseArrayMap;
 import com.android.launcher3.util.Preconditions;
 
@@ -96,7 +97,9 @@ public class FolderNameProvider {
         // Then, suggest "Work" as the folder name
         Set<UserHandle> users = workspaceItemInfos.stream().map(w -> w.user)
                 .collect(Collectors.toSet());
-        if (users.size() == 1 && !users.contains(Process.myUserHandle())) {
+        if (users.size() == 1 && !users.contains(Process.myUserHandle())
+                && UserCache.INSTANCE.get(context).getUserInfo(users.iterator().next())
+                        .isWork()) {
             setAsLastSuggestion(nameInfos, getWorkFolderName(context));
         }
 
