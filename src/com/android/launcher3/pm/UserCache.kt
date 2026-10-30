@@ -146,6 +146,7 @@ constructor(
                                 USER_TYPE_PROFILE_MANAGED -> UserType.WORK
                                 USER_TYPE_PROFILE_CLONE -> UserType.CLONED
                                 USER_TYPE_PROFILE_PRIVATE -> UserType.PRIVATE
+                                USER_TYPE_PROFILE_SANDBOX -> UserType.SANDBOX
                                 else -> UserType.MAIN
                             },
                         userSerial = it.userSerialNumber.toLong(),
@@ -208,6 +209,7 @@ constructor(
 
     companion object {
         private const val TAG = "UserCache"
+        private const val USER_TYPE_PROFILE_SANDBOX = "android.os.usertype.profile.SANDBOX"
 
         @JvmField var INSTANCE = DaggerSingletonObject { it.userCache }
 

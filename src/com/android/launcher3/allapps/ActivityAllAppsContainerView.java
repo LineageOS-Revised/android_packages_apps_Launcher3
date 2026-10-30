@@ -201,7 +201,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mAllAppsStore = mActivityContext.getActivityComponent().getAppsStore();
         UserCache userCache = UserCache.INSTANCE.get(mActivityContext);
         mPersonalMatcher = ItemInfoMatcher.ofUser(Process.myUserHandle())
-                .or(info -> info != null && userCache.getUserInfo(info.user).isCloned());
+                .or(info -> info != null && (userCache.getUserInfo(info.user).isCloned()
+                        || userCache.getUserInfo(info.user).isSandbox()));
 
         mHeaderThreshold = getResources().getDimensionPixelSize(
                 R.dimen.dynamic_grid_cell_border_spacing);
