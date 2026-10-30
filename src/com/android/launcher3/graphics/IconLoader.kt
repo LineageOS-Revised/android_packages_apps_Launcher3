@@ -33,6 +33,7 @@ import com.android.launcher3.dragndrop.FolderAdaptiveIcon
 import com.android.launcher3.icons.BitmapInfo
 import com.android.launcher3.icons.CacheableShortcutInfo.Companion.getIcon
 import com.android.launcher3.icons.IconCache
+import com.android.launcher3.icons.IconPackDrawable
 import com.android.launcher3.icons.LauncherIconProvider
 import com.android.launcher3.icons.LauncherIcons
 import com.android.launcher3.icons.cache.CacheLookupFlag
@@ -127,6 +128,8 @@ constructor(
         var result: AdaptiveIconDrawable =
             if (mainIcon is AdaptiveIconDrawable) {
                 mainIcon
+            } else if (mainIcon is IconPackDrawable) {
+                return null
             } else {
                 // Wrap the main icon in AID
                 LauncherIcons.obtain(context).use { li -> li.wrapToAdaptiveIcon(mainIcon) }
