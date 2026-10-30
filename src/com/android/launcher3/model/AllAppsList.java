@@ -22,6 +22,7 @@ import static com.android.launcher3.model.data.AppInfo.EMPTY_ARRAY;
 
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
 import android.os.LocaleList;
@@ -82,6 +83,8 @@ public class AllAppsList {
 
     @NonNull private final Provider<AppsListRepository> mRepo;
 
+    @NonNull private final UserCache mUserCache;
+
     private boolean mDataChanged = false;
 
     private AlphabeticIndexCompat mIndex;
@@ -101,10 +104,12 @@ public class AllAppsList {
     @Inject
     public AllAppsList(@NonNull IconCache iconCache,
             @NonNull HiddenAppsFilter appFilter,
-            @NonNull Provider<AppsListRepository> repositoryProvider) {
+            @NonNull Provider<AppsListRepository> repositoryProvider,
+            @NonNull UserCache userCache) {
         mIconCache = iconCache;
         mAppFilter = appFilter;
         mRepo = repositoryProvider;
+        mUserCache = userCache;
         mIndex = new AlphabeticIndexCompat(LocaleList.getDefault());
     }
 
@@ -157,6 +162,11 @@ public class AllAppsList {
 
     public void add(AppInfo info, LauncherActivityInfo activityInfo, boolean loadIcon) {
         if (!mAppFilter.shouldShowApp(info.componentName)) {
+            return;
+        }
+        if (activityInfo != null && (mUserCache.getUserInfo(info.user).isCloned()
+                || mUserCache.getUserInfo(info.user).isSandbox())
+                && (activityInfo.getApplicationInfo().flags & ApplicationInfo.FLAG_SYSTEM) != 0) {
             return;
         }
         if (data.stream().anyMatch(it ->
