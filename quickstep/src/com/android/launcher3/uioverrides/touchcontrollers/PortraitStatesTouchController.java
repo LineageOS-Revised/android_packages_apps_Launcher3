@@ -20,6 +20,7 @@ import static com.android.launcher3.AbstractFloatingView.getTopOpenViewWithType;
 import static com.android.launcher3.LauncherState.ALL_APPS;
 import static com.android.launcher3.LauncherState.NORMAL;
 import static com.android.launcher3.LauncherState.OVERVIEW;
+import static com.android.launcher3.Utilities.EDGE_NAV_BAR;
 import static com.android.window.flags.Flags.betterDeskDeactivationInRecentsTransition;
 
 import android.view.MotionEvent;
@@ -56,6 +57,10 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
 
     @Override
     protected boolean canInterceptTouch(MotionEvent ev) {
+        if (mLauncher.getMinimalHome() != null && mLauncher.isInState(NORMAL)
+                && (ev.getEdgeFlags() & EDGE_NAV_BAR) == 0) {
+            return false;
+        }
         // If we are swiping to all apps instead of overview, allow it from anywhere.
         boolean interceptAnywhere = mLauncher.isInState(NORMAL);
         if (mCurrentAnimation != null) {
@@ -94,7 +99,8 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
     protected LauncherState getTargetState(LauncherState fromState, boolean isDragTowardPositive) {
         if (fromState == ALL_APPS && !isDragTowardPositive) {
             return NORMAL;
-        } else if (fromState == NORMAL && shouldOpenAllApps(isDragTowardPositive)) {
+        } else if (fromState == NORMAL && shouldOpenAllApps(isDragTowardPositive)
+                && mLauncher.getMinimalHome() == null) {
             return ALL_APPS;
         }
         return fromState;
