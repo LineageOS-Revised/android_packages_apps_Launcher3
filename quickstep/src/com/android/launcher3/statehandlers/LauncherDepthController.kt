@@ -18,7 +18,6 @@ package com.android.launcher3.statehandlers
 
 import android.graphics.RenderEffect
 import android.graphics.Shader
-import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.android.launcher3.Flags
 import com.android.launcher3.LauncherState
@@ -61,14 +60,6 @@ class LauncherDepthController(
                     Shader.TileMode.DECAL,
                 ) // If blur is not desired, clear the blur effect from the depth targets.
             else null
-        Log.d(
-            TAG,
-            "shouldBlurWorkspace: $shouldBlurWorkspace" +
-                " targetState: $targetState" +
-                " currentStableState: ${stateManager.currentStableState}" +
-                " mCurrentBlur: $mCurrentBlur" +
-                " mLauncher.getDepthBlurTargets(): ${launcher.depthBlurTargets}",
-        )
         launcher.depthBlurTargets.forEach { it.setRenderEffect(blurEffect) }
         return shouldBlurWorkspace
     }
