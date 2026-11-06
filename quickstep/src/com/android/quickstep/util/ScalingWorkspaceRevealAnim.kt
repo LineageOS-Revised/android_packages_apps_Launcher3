@@ -36,6 +36,7 @@ import com.android.app.animation.Interpolators.LINEAR
 import com.android.launcher3.Flags
 import com.android.launcher3.LauncherAnimUtils.HOTSEAT_SCALE_PROPERTY_FACTORY
 import com.android.launcher3.LauncherAnimUtils.SCALE_INDEX_WORKSPACE_STATE
+import com.android.launcher3.LauncherAnimUtils.SCALE_PROPERTY
 import com.android.launcher3.LauncherAnimUtils.VIEW_ALPHA
 import com.android.launcher3.LauncherAnimUtils.WORKSPACE_SCALE_PROPERTY_FACTORY
 import com.android.launcher3.LauncherState
@@ -143,6 +144,10 @@ class ScalingWorkspaceRevealAnim(
             MAX_SIZE,
             SCALE_INTERPOLATOR,
         )
+        launcher.minimalHome?.let {
+            it.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            animation.addFloat(it, SCALE_PROPERTY, fromSize, MAX_SIZE, SCALE_INTERPOLATOR)
+        }
 
         if (playAlphaReveal) {
             // Fade in quickly at the beginning of the animation, so the content doesn't look like
@@ -165,6 +170,14 @@ class ScalingWorkspaceRevealAnim(
                 MAX_ALPHA,
                 Interpolators.clampToProgress(LINEAR, 0f, fadeClamp),
             )
+            launcher.minimalHome?.let {
+                it.alpha = MIN_ALPHA
+                animation.setViewAlpha(
+                    it,
+                    MAX_ALPHA,
+                    Interpolators.clampToProgress(LINEAR, 0f, fadeClamp),
+                )
+            }
         }
 
         val transitionConfig = StateAnimationConfig()
@@ -280,6 +293,11 @@ class ScalingWorkspaceRevealAnim(
 
                     workspace.setLayerType(View.LAYER_TYPE_NONE, null)
                     hotseat.setLayerType(View.LAYER_TYPE_NONE, null)
+                    launcher.minimalHome?.let {
+                        it.alpha = MAX_ALPHA
+                        SCALE_PROPERTY.set(it, MAX_SIZE)
+                        it.setLayerType(View.LAYER_TYPE_NONE, null)
+                    }
 
                     // Reset the cached animations.
                     Animations.setOngoingAnimation(workspace, animation = null)

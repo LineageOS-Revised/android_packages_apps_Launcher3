@@ -25,6 +25,7 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.Gravity;
@@ -98,6 +99,12 @@ public class Hotseat extends CellLayout implements Insettable {
     private final MultiPropertyFactory mIconsTranslationXFactory;
 
     private final @Nullable View mQsb;
+    private final boolean mMinimalHome;
+
+    @Override
+    public void draw(Canvas canvas) {
+        if (!mMinimalHome) super.draw(canvas);
+    }
 
     public Hotseat(Context context) {
         this(context, null);
@@ -109,6 +116,7 @@ public class Hotseat extends CellLayout implements Insettable {
 
     public Hotseat(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
+        mMinimalHome = LauncherPrefs.MINIMAL_HOME.get(context);
         mQsb = LauncherComponentProvider.get(context).getQsbWidgetFactory().createView(this);
 
         addView(mQsb);

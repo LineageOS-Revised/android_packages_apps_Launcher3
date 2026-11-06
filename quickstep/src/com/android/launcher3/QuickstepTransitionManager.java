@@ -763,6 +763,9 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
         } else {
             List<View> viewsToAnimate = new ArrayList<>();
             viewsToAnimate.add(mLauncher.getWorkspace());
+            if (mLauncher.getMinimalHome() != null) {
+                viewsToAnimate.add(mLauncher.getMinimalHome());
+            }
 
             Hotseat hotseat = mLauncher.getHotseat();
             // Do not scale hotseat as a whole when taskbar is present, and scale QSB only if it's

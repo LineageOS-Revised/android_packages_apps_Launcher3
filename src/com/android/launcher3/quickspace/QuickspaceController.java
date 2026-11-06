@@ -23,6 +23,7 @@ import android.os.Handler;
 import android.util.Log;
 
 import com.android.internal.util.crdroid.OmniJawsClient;
+import com.android.launcher3.ConstantItem;
 import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 
@@ -45,6 +46,7 @@ public class QuickspaceController implements OmniJawsClient.OmniJawsObserver {
     private OmniJawsClient.WeatherInfo mWeatherInfo;
     private Drawable mConditionImage;
     private boolean mOmniRegistered = false;
+    private final ConstantItem<Boolean> mWeatherPref;
 
     private final Handler mHandler = MAIN_EXECUTOR.getHandler();
 
@@ -79,12 +81,17 @@ public class QuickspaceController implements OmniJawsClient.OmniJawsObserver {
     }
 
     public QuickspaceController(Context context) {
+        this(context, LauncherPrefs.SHOW_QUICKSPACE_WEATHER);
+    }
+
+    public QuickspaceController(Context context, ConstantItem<Boolean> weatherPref) {
         mContext = context;
+        mWeatherPref = weatherPref;
         mConditionMap = initializeConditionMap();
     }
 
     private void addOmniJawsIfEnabled() {
-        if (!LauncherPrefs.SHOW_QUICKSPACE_WEATHER.get(mContext)) return;
+        if (!mWeatherPref.get(mContext)) return;
         if (mWeatherClient == null) mWeatherClient = OmniJawsClient.get();
         if (!mOmniRegistered) {
             mWeatherClient.addObserver(mContext, this);
@@ -126,13 +133,13 @@ public class QuickspaceController implements OmniJawsClient.OmniJawsObserver {
     }
 
     public boolean isWeatherAvailable() {
-        if (!LauncherPrefs.SHOW_QUICKSPACE_WEATHER.get(mContext)) return false;
+        if (!mWeatherPref.get(mContext)) return false;
         return mWeatherClient != null && mWeatherClient.isOmniJawsEnabled(mContext);
     }
 
     public void onPrefsChanged() {
         if (mListeners.isEmpty()) return;
-        if (LauncherPrefs.SHOW_QUICKSPACE_WEATHER.get(mContext)) {
+        if (mWeatherPref.get(mContext)) {
             addOmniJawsIfEnabled();
         } else {
             removeOmniIfRegistered();

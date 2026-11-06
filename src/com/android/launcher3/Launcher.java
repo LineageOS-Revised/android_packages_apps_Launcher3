@@ -185,6 +185,7 @@ import com.android.launcher3.logging.InstanceId;
 import com.android.launcher3.logging.InstanceIdSequence;
 import com.android.launcher3.logging.StartupLatencyLogger;
 import com.android.launcher3.logging.StatsLogManager;
+import com.android.launcher3.minimal.MinimalHomeView;
 import com.android.launcher3.model.IModelWriter;
 import com.android.launcher3.model.ItemInstallQueue;
 import com.android.launcher3.model.StringCache;
@@ -406,6 +407,7 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     // QuickSpace
     private QuickSpaceView mQuickSpace;
+    private MinimalHomeView mMinimalHome;
     public static Launcher getLauncher(Context context) {
         return fromContext(context);
     }
@@ -1226,6 +1228,15 @@ public class Launcher extends StatefulActivity<LauncherState>
             mQuickSpace.setVisibility(View.GONE);
         }
 
+        if (LauncherPrefs.MINIMAL_HOME.get(this)) {
+            mMinimalHome = new MinimalHomeView(this);
+            View pageIndicator = findViewById(R.id.page_indicator);
+            mDragLayer.addView(mMinimalHome, mDragLayer.indexOfChild(pageIndicator) + 1,
+                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT));
+            mWorkspace.setVisibility(View.INVISIBLE);
+        }
+
         // Setup the drag controller (drop targets have to be added in reverse order in priority)
         mDropTargetBar.setup(mDragController);
         mAllAppsController.setupViews(mScrimView, mAppsView);
@@ -1514,6 +1525,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     }
 
     private void toggleAllApps(boolean alreadyOnHome, boolean focusSearch) {
+        if (mMinimalHome != null) return;
         if (getStateManager().isInStableState(ALL_APPS)) {
             getStateManager().goToState(NORMAL, alreadyOnHome);
         } else {
@@ -1541,6 +1553,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     }
 
     private void showAllAppsWithSelectedTabFromIntent(boolean alreadyOnHome, int tab) {
+        if (mMinimalHome != null) return;
         AbstractFloatingView.closeAllOpenViews(this);
         getStateManager().goToState(ALL_APPS, alreadyOnHome);
         if (mAppsView.isSearching()) {
@@ -2272,6 +2285,7 @@ public class Launcher extends StatefulActivity<LauncherState>
      */
     public @Nullable View getFirstHomeElementForAppClose(
             @Nullable StableViewInfo svi, String packageName, UserHandle user) {
+        if (mMinimalHome != null) return null;
         final Predicate<ItemInfo> preferredItem = svi == null ? i -> false : svi::matches;
         final Predicate<ItemInfo> packageAndUserAndApp = info -> info != null
                 && info.itemType == ITEM_TYPE_APPLICATION
@@ -2782,6 +2796,10 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     public Workspace<?> getWorkspace() {
         return mWorkspace;
+    }
+
+    public @Nullable MinimalHomeView getMinimalHome() {
+        return mMinimalHome;
     }
 
     public Hotseat getHotseat() {

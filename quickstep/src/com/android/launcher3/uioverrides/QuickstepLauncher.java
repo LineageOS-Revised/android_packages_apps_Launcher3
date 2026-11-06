@@ -324,7 +324,8 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         getTheme().applyStyle(blurEnabled ? R.style.OverviewBlurStyle
                 : R.style.OverviewBlurFallbackStyle, true);
         LauncherPrefChangeListener folderBlurListener = k -> {
-            if (LauncherPrefs.FOLDER_BLUR.getSharedPrefKey().equals(k)) {
+            if (LauncherPrefs.FOLDER_BLUR.getSharedPrefKey().equals(k)
+                    || LauncherPrefs.MINIMAL_HOME.getSharedPrefKey().equals(k)) {
                 mWallpaperThemeManager.recreateToUpdateTheme();
             }
         };
@@ -779,7 +780,8 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
                 list.add(new PortraitStatesTouchController(this));
                 break;
         }
-        list.add(new StatusBarTouchController(this, () -> this.isInState(LauncherState.NORMAL)));
+        list.add(new StatusBarTouchController(this, () -> this.isInState(LauncherState.NORMAL)
+                && (getMinimalHome() == null || getMinimalHome().isScrolledToTop())));
         list.add(new TaskViewLaunchTouchController<>(this,
                 animController -> getStateManager().setCurrentUserControlledAnimation(
                         animController)));
