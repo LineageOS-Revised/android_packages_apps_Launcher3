@@ -21,6 +21,9 @@ import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 import static com.android.launcher3.Utilities.dpToPx;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_ICON;
 
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.StateListAnimator;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -329,7 +332,20 @@ public class MinimalHomeView extends FrameLayout implements Insettable,
                 android.R.attr.selectableItemBackground));
         row.setOnClickListener(ItemClickHandler.INSTANCE);
         row.setOnLongClickListener(this::showMenu);
+        row.setPivotX(0);
+        row.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
+                v.setPivotY(v.getHeight() / 2f));
+        StateListAnimator animator = new StateListAnimator();
+        animator.addState(new int[] {android.R.attr.state_pressed}, zoom(row, 1.12f));
+        animator.addState(new int[0], zoom(row, 1));
+        row.setStateListAnimator(animator);
         return row;
+    }
+
+    private static ObjectAnimator zoom(View view, float scale) {
+        return ObjectAnimator.ofPropertyValuesHolder(view,
+                PropertyValuesHolder.ofFloat(SCALE_X, scale),
+                PropertyValuesHolder.ofFloat(SCALE_Y, scale)).setDuration(120);
     }
 
     private void bindApp(TextView row, AppInfo info) {
