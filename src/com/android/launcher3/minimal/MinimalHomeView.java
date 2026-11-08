@@ -21,9 +21,6 @@ import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 import static com.android.launcher3.Utilities.dpToPx;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_ICON;
 
-import android.animation.ObjectAnimator;
-import android.animation.PropertyValuesHolder;
-import android.animation.StateListAnimator;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -323,6 +320,7 @@ public class MinimalHomeView extends FrameLayout implements Insettable,
         LauncherPrefs.get(getContext()).put(item, String.join("\n", list));
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private TextView appRow() {
         TextView row = text(22, Typeface.DEFAULT);
         row.setPadding(0, dpToPx(10), 0, dpToPx(4));
@@ -335,17 +333,18 @@ public class MinimalHomeView extends FrameLayout implements Insettable,
         row.setPivotX(0);
         row.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
                 v.setPivotY(v.getHeight() / 2f));
-        StateListAnimator animator = new StateListAnimator();
-        animator.addState(new int[] {android.R.attr.state_pressed}, zoom(row, 1.12f));
-        animator.addState(new int[0], zoom(row, 1));
-        row.setStateListAnimator(animator);
+        row.setOnTouchListener((v, ev) -> {
+            int action = ev.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP
+                    || action == MotionEvent.ACTION_CANCEL) {
+                boolean down = action == MotionEvent.ACTION_DOWN;
+                float scale = down ? 1.12f : 1;
+                v.animate().scaleX(scale).scaleY(scale).setDuration(150)
+                        .setStartDelay(down ? 0 : 150);
+            }
+            return false;
+        });
         return row;
-    }
-
-    private static ObjectAnimator zoom(View view, float scale) {
-        return ObjectAnimator.ofPropertyValuesHolder(view,
-                PropertyValuesHolder.ofFloat(SCALE_X, scale),
-                PropertyValuesHolder.ofFloat(SCALE_Y, scale)).setDuration(120);
     }
 
     private void bindApp(TextView row, AppInfo info) {
