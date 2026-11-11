@@ -574,6 +574,15 @@ constructor(
 
     private fun applyCacheEntry(entry: CacheEntry, info: ItemInfoWithIcon) {
         info.title = Utilities.trim(entry.title)
+        if (userManager.getUserInfo(info.user).isSandbox) {
+            val index =
+                userManager.userProfiles
+                    .map { userManager.getUserInfo(it) }
+                    .filter { it.isSandbox }
+                    .sortedBy { it.userSerial }
+                    .indexOfFirst { it.user == info.user }
+            if (index > 0) info.title = "${info.title} ${index + 1}"
+        }
         info.contentDescription =
             if (info.isFileSystemFolderItem())
                 context.getString(
