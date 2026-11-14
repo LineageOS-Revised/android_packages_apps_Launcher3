@@ -114,7 +114,23 @@ public class MinimalHomeView extends FrameLayout implements Insettable,
         mItems.add(TYPE_HEADER);
 
         mLayoutManager = new LinearLayoutManager(launcher);
-        mList = new RecyclerView(launcher);
+        mList = new RecyclerView(launcher) {
+            @Override
+            protected boolean drawChild(@NonNull Canvas canvas, View child, long time) {
+                if (getChildAdapterPosition(child) == 0) {
+                    return super.drawChild(canvas, child, time);
+                }
+                float center = getHeight() / 2f;
+                float y = child.getY() + child.getHeight() / 2f;
+                float d = Math.min(1, Math.abs(y - center) / center);
+                float scale = 1.1f - 0.3f * d * d;
+                int save = canvas.save();
+                canvas.scale(scale, scale, child.getLeft(), y);
+                boolean result = super.drawChild(canvas, child, time);
+                canvas.restoreToCount(save);
+                return result;
+            }
+        };
         mList.setLayoutManager(mLayoutManager);
         mList.setItemAnimator(null);
         mList.setAdapter(new Adapter());
