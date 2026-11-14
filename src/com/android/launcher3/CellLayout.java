@@ -686,6 +686,7 @@ public class CellLayout extends ViewGroup {
      */
     public void addDelegatedCellDrawing(DelegatedCellDrawing bg) {
         mDelegatedCellDrawings.add(bg);
+        invalidate();
     }
 
     /**
@@ -693,6 +694,7 @@ public class CellLayout extends ViewGroup {
      */
     public void removeDelegatedCellDrawing(DelegatedCellDrawing bg) {
         mDelegatedCellDrawings.remove(bg);
+        invalidate();
     }
 
     public void setFolderLeaveBehindCell(int x, int y) {
