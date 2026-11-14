@@ -17,6 +17,7 @@
 package com.android.quickstep.views
 
 import android.animation.AnimatorSet
+import android.app.ActivityManager
 import android.app.ActivityTaskManager.INVALID_TASK_ID
 import android.util.Log
 import android.view.View
@@ -350,7 +351,10 @@ constructor(
 
                     // Remove all the task views now
                     finishRecentsAnimation(/* toHome */ true, /* shouldPip */ false) {
-                        uiHelperExecutor.execute { activityManagerWrapper.removeAllRecentTasks() }
+                        uiHelperExecutor.execute {
+                            activityManagerWrapper.removeAllRecentTasks()
+                            runCatching { ActivityManager.getService().killAllBackgroundProcesses() }
+                        }
                         removeAllTaskViews()
                         if (!mUtils.isInDesktopFirstMode()) {
                             startHome()

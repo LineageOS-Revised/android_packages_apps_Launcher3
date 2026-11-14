@@ -16,6 +16,8 @@
 
 package com.android.quickstep.views;
 
+import static com.android.launcher3.util.Executors.UI_HELPER_EXECUTOR;
+
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
@@ -230,6 +232,10 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         mClearAllButton.setOnClickListener(this);
         if (mRamUsageButton != null) {
             mRamUsageButton.setOnClickListener(this);
+            mRamUsageButton.setOnLongClickListener(v -> {
+                openRunningServices();
+                return true;
+            });
         }
         mSplitButton = findViewById(R.id.action_split);
         mSplitButton.setOnClickListener(this);
@@ -321,7 +327,14 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
     public void onClick(View view) {
         int id = view.getId();
         if (id == R.id.action_ram_usage) {
-            openRunningServices();
+            UI_HELPER_EXECUTOR.execute(() -> {
+                try {
+                    ActivityManager.getService().killAllBackgroundProcesses();
+                } catch (Exception e) {
+                    Log.e(TAG, "Error killing background processes", e);
+                }
+                postDelayed(this::updateRamUsageText, 500);
+            });
             return;
         }
         if (mCallbacks == null) {
