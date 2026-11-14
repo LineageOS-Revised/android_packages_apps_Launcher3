@@ -116,7 +116,7 @@ public class MinimalHomeView extends FrameLayout implements Insettable,
         mLayoutManager = new LinearLayoutManager(launcher);
         mList = new RecyclerView(launcher) {
             @Override
-            protected boolean drawChild(@NonNull Canvas canvas, View child, long time) {
+            public boolean drawChild(@NonNull Canvas canvas, View child, long time) {
                 if (getChildAdapterPosition(child) == 0) {
                     return super.drawChild(canvas, child, time);
                 }
