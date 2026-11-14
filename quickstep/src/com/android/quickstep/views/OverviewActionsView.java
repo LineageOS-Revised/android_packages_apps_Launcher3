@@ -260,8 +260,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
                     mRamUsageButton.setVisibility(VISIBLE);
                 }
                 updateRamUsageText();
-                updateRamUsagePosition();
             }
+            updateVerticalMargin(DisplayController.getNavigationMode(getContext()));
         }
     }
 
@@ -524,6 +524,7 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         if (mRamUsageButton != null) {
             updateRamUsagePosition();
         }
+        requestLayout();
     }
 
     private void updateRamUsagePosition() {
@@ -556,18 +557,24 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
             return 0;
         }
 
+        int margin;
         if (mDp.getDeviceProperties().isLargeScreen()) {
             int modalTaskbarHeight = mDp.getTaskbarProfile().isTransientTaskbar()
                     ? mDp.getTaskbarProfile().getStashedTaskbarHeight()
                     : mDp.getTaskbarProfile().getHeight();
-            return modalTaskbarHeight + mDp.getOverviewProfile().getActionsTopMarginPx();
+            margin = modalTaskbarHeight + mDp.getOverviewProfile().getActionsTopMarginPx();
+        } else {
+            // Align to bottom of task Rect.
+            margin = mDp.getDeviceProperties().getHeightPx()
+                    - mTaskSize.bottom
+                    - mDp.getOverviewProfile().getActionsTopMarginPx()
+                    - mDp.getOverviewProfile().getActionsHeight();
         }
-
-        // Align to bottom of task Rect.
-        return mDp.getDeviceProperties().getHeightPx()
-                - mTaskSize.bottom
-                - mDp.getOverviewProfile().getActionsTopMarginPx()
-                - mDp.getOverviewProfile().getActionsHeight();
+        if (mRamUsageButton != null && mRamUsageButton.getVisibility() != GONE) {
+            margin = Math.max(margin, mInsets.bottom
+                    + (int) (36 * getResources().getDisplayMetrics().density));
+        }
+        return margin;
     }
 
     /**
