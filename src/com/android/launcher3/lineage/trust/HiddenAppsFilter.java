@@ -17,6 +17,7 @@ package com.android.launcher3.lineage.trust;
 
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.UserHandle;
 
 import com.android.launcher3.dagger.ApplicationContext;
 
@@ -27,17 +28,25 @@ import javax.inject.Inject;
 
 @SuppressWarnings("unused")
 public class HiddenAppsFilter extends AppFilter {
+    private final Context mContext;
     private TrustDatabaseHelper mDbHelper;
 
     @Inject
     public HiddenAppsFilter(@ApplicationContext Context context) {
         super(context);
+        mContext = context;
 
         mDbHelper = TrustDatabaseHelper.getInstance(context);
     }
 
     @Override
     public boolean shouldShowApp(ComponentName app) {
-        return !mDbHelper.isPackageHidden(app.getPackageName()) && super.shouldShowApp(app);
+        return shouldShowApp(app, null);
+    }
+
+    public boolean shouldShowApp(ComponentName app, UserHandle user) {
+        return !mDbHelper.isPackageHidden(
+                TrustDatabaseHelper.key(mContext, app.getPackageName(), user))
+                && super.shouldShowApp(app);
     }
 }

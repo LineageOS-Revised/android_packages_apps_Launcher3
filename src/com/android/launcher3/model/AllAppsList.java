@@ -79,7 +79,7 @@ public class AllAppsList {
     private final IconCache mIconCache;
 
     @NonNull
-    private final AppFilter mAppFilter;
+    private final HiddenAppsFilter mAppFilter;
 
     @NonNull private final Provider<AppsListRepository> mRepo;
 
@@ -161,7 +161,7 @@ public class AllAppsList {
     }
 
     public void add(AppInfo info, LauncherActivityInfo activityInfo, boolean loadIcon) {
-        if (!mAppFilter.shouldShowApp(info.componentName)) {
+        if (!mAppFilter.shouldShowApp(info.componentName, info.user)) {
             return;
         }
         if (activityInfo != null && (mUserCache.getUserInfo(info.user).isCloned()

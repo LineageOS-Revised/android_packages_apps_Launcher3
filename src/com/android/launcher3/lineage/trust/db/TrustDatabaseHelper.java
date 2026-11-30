@@ -20,6 +20,9 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.os.Process;
+import android.os.UserHandle;
+import android.os.UserManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -160,6 +163,17 @@ public class TrustDatabaseHelper extends SQLiteOpenHelper {
         } finally {
             db.endTransaction();
         }
+    }
+
+    /** Key for an app of the given user: package name for the main user, else package@serial. */
+    @NonNull
+    public static String key(@NonNull Context context, @NonNull String packageName,
+            @Nullable UserHandle user) {
+        if (user == null || Process.myUserHandle().equals(user)) {
+            return packageName;
+        }
+        return packageName + "@"
+                + context.getSystemService(UserManager.class).getSerialNumberForUser(user);
     }
 
     public boolean isPackageHidden(@NonNull String packageName) {

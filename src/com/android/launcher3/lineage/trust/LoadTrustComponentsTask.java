@@ -15,18 +15,21 @@
  */
 package com.android.launcher3.lineage.trust;
 
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import android.graphics.drawable.Drawable;
+import android.content.Context;
+import android.content.pm.LauncherActivityInfo;
+import android.content.pm.LauncherApps;
 import android.os.AsyncTask;
 import android.os.Build;
+import android.os.Process;
+import android.os.UserHandle;
 
 import androidx.annotation.NonNull;
 
 import com.android.launcher3.AppFilter;
 import com.android.launcher3.lineage.trust.db.TrustComponent;
 import com.android.launcher3.lineage.trust.db.TrustDatabaseHelper;
+import com.android.launcher3.pm.UserCache;
+import com.android.launcher3.util.UserIconInfo;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,7 +40,7 @@ public class LoadTrustComponentsTask extends AsyncTask<Void, Integer, List<Trust
     private TrustDatabaseHelper mDbHelper;
 
     @NonNull
-    private PackageManager mPackageManager;
+    private Context mContext;
 
     @NonNull
     private AppFilter mAppFilter;
@@ -46,11 +49,11 @@ public class LoadTrustComponentsTask extends AsyncTask<Void, Integer, List<Trust
     private Callback mCallback;
 
     LoadTrustComponentsTask(@NonNull TrustDatabaseHelper dbHelper,
-            @NonNull PackageManager packageManager,
+            @NonNull Context context,
             @NonNull AppFilter appFilter,
             @NonNull Callback callback) {
         mDbHelper = dbHelper;
-        mPackageManager = packageManager;
+        mContext = context;
         mAppFilter = appFilter;
         mCallback = callback;
     }
@@ -59,34 +62,32 @@ public class LoadTrustComponentsTask extends AsyncTask<Void, Integer, List<Trust
     protected List<TrustComponent> doInBackground(Void... voids) {
         List<TrustComponent> list = new ArrayList<>();
 
-        Intent filter = new Intent(Intent.ACTION_MAIN, null);
-        filter.addCategory(Intent.CATEGORY_LAUNCHER);
-
-        List<ResolveInfo> apps = mPackageManager.queryIntentActivities(filter,
-                PackageManager.GET_META_DATA);
+        // Apps of the main user plus its clone and sandbox profiles
+        LauncherApps launcherApps = mContext.getSystemService(LauncherApps.class);
+        UserCache userCache = UserCache.INSTANCE.get(mContext);
+        List<LauncherActivityInfo> apps = new ArrayList<>();
+        for (UserHandle user : userCache.getUserProfiles()) {
+            UserIconInfo info = userCache.getUserInfo(user);
+            if (Process.myUserHandle().equals(user) || info.isCloned() || info.isSandbox()) {
+                apps.addAll(launcherApps.getActivityList(null, user));
+            }
+        }
 
         int numPackages = apps.size();
         for (int i = 0; i < numPackages; i++) {
-            ResolveInfo app = apps.get(i);
-
-            if (!mAppFilter.shouldShowApp(app.activityInfo.getComponentName())) {
+            LauncherActivityInfo app = apps.get(i);
+            if (!mAppFilter.shouldShowApp(app.getComponentName())) {
                 continue;
             }
 
-            try {
-                String pkgName = app.activityInfo.packageName;
-                String label = mPackageManager.getApplicationLabel(
-                        mPackageManager.getApplicationInfo(pkgName,
-                                PackageManager.GET_META_DATA)).toString();
-                Drawable icon = app.loadIcon(mPackageManager);
-                boolean isHidden = mDbHelper.isPackageHidden(pkgName);
-                boolean isProtected = mDbHelper.isPackageProtected(pkgName);
+            String key = TrustDatabaseHelper.key(mContext, app.getComponentName().getPackageName(),
+                    app.getUser());
+            String label = app.getApplicationInfo()
+                    .loadLabel(mContext.getPackageManager()).toString();
+            list.add(new TrustComponent(key, app.getBadgedIcon(0), label,
+                    mDbHelper.isPackageHidden(key), mDbHelper.isPackageProtected(key)));
 
-                list.add(new TrustComponent(pkgName, icon, label, isHidden, isProtected));
-
-                publishProgress(Math.round(i * 100f / numPackages));
-            } catch (PackageManager.NameNotFoundException ignored) {
-            }
+            publishProgress(Math.round(i * 100f / numPackages));
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

@@ -438,7 +438,8 @@ public class ItemClickHandler {
 
         TrustDatabaseHelper db = TrustDatabaseHelper.getInstance(launcher);
         ComponentName cn = item.getTargetComponent();
-        boolean isProtected = cn != null && db.isPackageProtected(cn.getPackageName());
+        boolean isProtected = cn != null && db.isPackageProtected(
+                TrustDatabaseHelper.key(launcher, cn.getPackageName(), item.user));
 
         if (isProtected) {
             launcher.startActivitySafelyAuth(v, intent, item);

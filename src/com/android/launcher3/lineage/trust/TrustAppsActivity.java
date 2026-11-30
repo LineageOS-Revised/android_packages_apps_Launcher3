@@ -92,7 +92,7 @@ public class TrustAppsActivity extends Activity implements
         showOnBoarding(false);
 
         final AppFilter appFilter = new AppFilter(this);
-        new LoadTrustComponentsTask(mDbHelper, getPackageManager(), appFilter, this).execute();
+        new LoadTrustComponentsTask(mDbHelper, this, appFilter, this).execute();
     }
 
     @Override
