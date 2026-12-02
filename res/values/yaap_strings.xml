@@ -171,4 +171,7 @@
 
     <string name="icon_pack_title">Icon pack</string>
     <string name="icon_pack_default">System default</string>
+
+    <string name="recents_lens_title">Lens button</string>
+    <string name="recents_lens_summary">Show the Google Lens button in recent apps overview</string>
 </resources>

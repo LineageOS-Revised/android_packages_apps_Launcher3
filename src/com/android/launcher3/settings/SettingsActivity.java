@@ -401,6 +401,8 @@ public class SettingsActivity extends FragmentActivity
                     updateSearchProviders();
                     return true;
 
+                case "pref_recents_lens":
+                    return Utilities.isGSAEnabled(getContext());
                 case Utilities.KEY_MINUS_ONE:
                     mShowGoogleAppPref = preference;
                     updateIsGoogleAppEnabled();

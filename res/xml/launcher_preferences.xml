@@ -235,6 +235,13 @@
             android:defaultValue="48" />
 
         <SwitchPreferenceCompat
+            android:key="pref_recents_lens"
+            android:title="@string/recents_lens_title"
+            android:summary="@string/recents_lens_summary"
+            android:defaultValue="true"
+            android:persistent="true" />
+
+        <SwitchPreferenceCompat
             android:key="pref_recents_meminfo"
             android:title="@string/recents_meminfo_title"
             android:summary="@string/recents_meminfo_summary"

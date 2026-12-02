@@ -240,13 +240,16 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
 
         findViewById(R.id.action_clear_all).setOnClickListener(this);
 
-        if (Utilities.isGSAEnabled(getContext())) {
-            View lens = findViewById(R.id.action_lens);
-            lens.setOnClickListener(this);
-            lens.setVisibility(VISIBLE);
-        }
+        findViewById(R.id.action_lens).setOnClickListener(this);
 
+        updateLensVisibility();
         updateRamUsageVisibility();
+    }
+
+    private void updateLensVisibility() {
+        boolean showLens = Utilities.isGSAEnabled(getContext())
+                && LauncherPrefs.get(getContext()).get(LauncherPrefs.RECENTS_LENS);
+        findViewById(R.id.action_lens).setVisibility(showLens ? VISIBLE : GONE);
     }
 
     private void updateRamUsageVisibility() {
@@ -309,6 +312,7 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
     protected void onVisibilityChanged(View changedView, int visibility) {
         super.onVisibilityChanged(changedView, visibility);
         if (visibility == VISIBLE) {
+            updateLensVisibility();
             updateRamUsageVisibility();
         }
     }
